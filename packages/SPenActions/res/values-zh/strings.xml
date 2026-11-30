@@ -9,6 +9,9 @@
     <!-- Settings -->
     <string name="settings_title">S Pen 隔空手势</string>
 
+    <string name="spen_status_on">已开启</string>
+    <string name="spen_status_off">已关闭</string>
+
     <string name="spen_bluetooth_enable_title">S Pen 蓝牙连接</string>
     <string name="spen_bluetooth_enable_summary">通过蓝牙连接 S Pen 后，即可使用隔空手势</string>
 

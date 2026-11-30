@@ -9,6 +9,9 @@
     <!-- Settings -->
     <string name="settings_title">S Pen Air Gestures</string>
 
+    <string name="spen_status_on">On</string>
+    <string name="spen_status_off">Off</string>
+
     <string name="spen_bluetooth_enable_title">S Pen Bluetooth connection</string>
     <string name="spen_bluetooth_enable_summary">Connect your S Pen via Bluetooth to be able to use Air Gestures</string>
 

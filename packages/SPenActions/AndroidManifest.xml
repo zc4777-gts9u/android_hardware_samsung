@@ -28,7 +28,14 @@
             </intent-filter>
             <meta-data android:name="com.android.settings.category"
                        android:value="com.android.settings.category.ia.gestures" />
+            <meta-data android:name="com.android.settings.summary_uri"
+                       android:value="content://org.lineageos.spenactions.status/getDynamicSummary/spen_bluetooth_enable" />
         </activity>
+
+        <provider
+            android:name=".settings.SPenStatusProvider"
+            android:authorities="org.lineageos.spenactions.status"
+            android:exported="false" />
 
         <receiver
             android:name=".BootReceiver"

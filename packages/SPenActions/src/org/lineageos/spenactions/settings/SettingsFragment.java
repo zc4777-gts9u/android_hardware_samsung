@@ -100,6 +100,7 @@ public class SettingsFragment extends SettingsBasePreferenceFragment
             // The preference listener runs before MainSwitchPreference persists the value.
             SettingsUtils.setBooleanPreference(context, SettingsUtils.SPEN_BLUETOOTH_ENABLE,
                     enabled);
+            context.getContentResolver().notifyChange(SPenStatusProvider.SUMMARY_URI, null);
             BootReceiver.setEnabled(context, enabled);
             Intent service = new Intent(context, SPenActionsService.class);
             if (enabled) {
