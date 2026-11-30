@@ -60,6 +60,7 @@ public class SettingsFragment extends SettingsBasePreferenceFragment
         ActionButtonsPreference actionButtonsPreference =
                 findPreference(SettingsUtils.ACTION_BUTTONS);
         actionButtonsPreference.setButton1Text(R.string.spen_reset);
+        actionButtonsPreference.setButton1Icon(com.android.internal.R.drawable.ic_restart);
         actionButtonsPreference.setButton1OnClickListener(this);
 
         MainSwitchPreference switchBar = findPreference(SettingsUtils.SPEN_BLUETOOTH_ENABLE);
