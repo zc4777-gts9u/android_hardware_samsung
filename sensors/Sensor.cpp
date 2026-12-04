@@ -332,10 +332,12 @@ void SysfsPollingOneShotSensor::interruptPoll() {
 
 std::vector<Event> SysfsPollingOneShotSensor::readEvents() {
     std::vector<Event> events;
-    Event event;
-    event.sensorHandle = mSensorInfo.sensorHandle;
-    event.sensorType = mSensorInfo.type;
-    event.timestamp = ::android::elapsedRealtimeNano();
+    Event event{
+            .timestamp = ::android::elapsedRealtimeNano(),
+            .sensorHandle = mSensorInfo.sensorHandle,
+            .sensorType = mSensorInfo.type,
+            .u = {.data = {}},
+    };
     fillEventData(event);
     events.push_back(event);
     return events;
