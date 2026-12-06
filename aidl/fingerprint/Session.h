@@ -80,6 +80,7 @@ class Session : public BnSession {
     bool mMaskEnabled = false;
     std::atomic<bool> mEnrollmentActive{false};
     void setMaskEnabled(bool enabled);
+    void finishCapture();
     void endEnrollment();
     bool mClosed = false;
     bool mCaptureReady = false;

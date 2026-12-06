@@ -104,6 +104,15 @@ prop {
     prop_name: "ro.vendor.fingerprint.mask_control_path"
 }
 
+# Optional Goodix interface for the touch being scanned by an optical fingerprint sensor.
+prop {
+    api_name: "udfps_touch_path"
+    type: String
+    scope: Internal
+    access: Readonly
+    prop_name: "ro.vendor.fingerprint.udfps_touch_path"
+}
+
 # Restrict the kernel-owned optical mask to fingerprint enrollment.
 prop {
     prop_name: "ro.vendor.fingerprint.mask_control_enroll_only"

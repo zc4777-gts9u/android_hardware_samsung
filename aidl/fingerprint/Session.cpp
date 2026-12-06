@@ -19,6 +19,7 @@
 #include <fcntl.h>
 #include <poll.h>
 #include <unistd.h>
+#include <string>
 #include <thread>
 
 using namespace ::android::fingerprint::samsung;
@@ -69,6 +70,14 @@ void waitForMaskBrightness() {
     close(fd);
 }
 
+void writeUdfpsTouch(const std::string& touch) {
+    auto path = FingerprintHalProperties::udfps_touch_path();
+    if (path.has_value() && !path->empty() &&
+        !::android::base::WriteStringToFile(touch, *path)) {
+        PLOG(ERROR) << "Failed to update touchscreen fingerprint contact at " << *path;
+    }
+}
+
 }  // namespace
 
 void onClientDeath(void* cookie) {
@@ -95,9 +104,14 @@ void Session::setMaskEnabled(bool enabled) {
     mMaskEnabled = enabled;
 }
 
+void Session::finishCapture() {
+    writeUdfpsTouch("0");
+    setMaskEnabled(false);
+}
+
 void Session::endEnrollment() {
     mEnrollmentActive = false;
-    setMaskEnabled(false);
+    finishCapture();
 }
 
 Session::Session(LegacyHAL hal, int userId, std::shared_ptr<ISessionCallback> cb,
@@ -265,10 +279,11 @@ ndk::ScopedAStatus Session::close() {
     return ndk::ScopedAStatus::ok();
 }
 
-ndk::ScopedAStatus Session::onPointerDown(int32_t /*pointerId*/, int32_t /*x*/, int32_t /*y*/,
+ndk::ScopedAStatus Session::onPointerDown(int32_t /*pointerId*/, int32_t x, int32_t y,
                                           float /*minor*/, float /*major*/) {
     LOG(INFO) << "onPointerDown";
 
+    writeUdfpsTouch(std::to_string(x) + " " + std::to_string(y));
     setMaskEnabled(true);
 
 
@@ -285,7 +300,7 @@ ndk::ScopedAStatus Session::onPointerDown(int32_t /*pointerId*/, int32_t /*x*/, 
 ndk::ScopedAStatus Session::onPointerUp(int32_t /*pointerId*/) {
     LOG(INFO) << "onPointerUp";
 
-    setMaskEnabled(false);
+    finishCapture();
 
 
     if (FingerprintHalProperties::request_touch_event().value_or(false)) {
@@ -342,7 +357,7 @@ ndk::ScopedAStatus Session::onContextChanged(const OperationContext& context) {
 }
 
 ndk::ScopedAStatus Session::onPointerCancelWithContext(const PointerContext& /*context*/) {
-    setMaskEnabled(false);
+    finishCapture();
     return ndk::ScopedAStatus::ok();
 }
 
@@ -526,7 +541,7 @@ void Session::notify(const fingerprint_msg_t* msg) {
                 translate(hat, authToken);
 
                 // The prompt can disappear before the framework sends a pointer-up event.
-                setMaskEnabled(false);
+                finishCapture();
                 mCb->onAuthenticationSucceeded(msg->data.authenticated.finger.fid, authToken);
                 mLockoutTracker.reset(true);
             } else {
