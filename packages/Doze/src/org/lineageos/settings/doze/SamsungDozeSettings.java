@@ -44,6 +44,8 @@ public class SamsungDozeSettings extends SettingsBasePreferenceFragment
         setPreferencesFromResource(R.xml.gesture_panel, rootKey);
 
         boolean dozeEnabled = Utils.isDozeEnabled(getActivity());
+        Preference proximityCategory = findPreference("proximity_sensor");
+        proximityCategory.setVisible(Utils.hasProximitySensor(getActivity()));
 
         MainSwitchPreference switchBar = findPreference(Utils.DOZE_ENABLE);
         switchBar.setOnPreferenceChangeListener(this);

@@ -145,6 +145,7 @@ public class SamsungDozeService extends Service {
         }
 
         public void enable() {
+            if (mSensor == null) return;
             submit(() -> {
                 mSensorManager.registerListener(this, mSensor,
                         SensorManager.SENSOR_DELAY_NORMAL);
@@ -166,8 +167,7 @@ public class SamsungDozeService extends Service {
         mProximitySensor = new SamsungProximitySensor(mContext);
         mPickUpSensor = new SamsungPickUpSensor(mContext);
         if (!isInteractive()) {
-            mProximitySensor.enable();
-            mPickUpSensor.enable();
+            onDisplayOff();
         }
     }
 

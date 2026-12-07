@@ -22,6 +22,8 @@ import static android.provider.Settings.Secure.DOZE_ENABLED;
 
 import android.content.Context;
 import android.content.Intent;
+import android.hardware.Sensor;
+import android.hardware.SensorManager;
 import android.hardware.display.AmbientDisplayConfiguration;
 import android.os.UserHandle;
 import android.provider.Settings;
@@ -90,9 +92,14 @@ public final class Utils {
                 DOZE_ENABLED, enable ? 1 : 0);
     }
 
+    protected static boolean hasProximitySensor(Context context) {
+        return context.getSystemService(SensorManager.class)
+                .getDefaultSensor(Sensor.TYPE_PROXIMITY) != null;
+    }
+
     protected static boolean isAnyGestureEnabled(Context context) {
-        return isHandwaveGestureEnabled(context) || isPickUpGestureEnabled(context) ||
-                isPocketGestureEnabled(context);
+        return isPickUpGestureEnabled(context) || (hasProximitySensor(context)
+                && (isHandwaveGestureEnabled(context) || isPocketGestureEnabled(context)));
     }
 
     protected static boolean isHandwaveGestureEnabled(Context context) {
