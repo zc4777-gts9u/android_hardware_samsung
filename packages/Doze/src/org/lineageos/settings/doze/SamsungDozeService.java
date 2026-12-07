@@ -55,40 +55,60 @@ public class SamsungDozeService extends Service {
     private boolean mPickUpGestureEnabled = false;
     private boolean mPocketGestureEnabled = false;
 
-    class SamsungPickUpSensor {
-        private SensorManager mSensorManager;
-        private Sensor mSensor;
-
-        private long mEntryTimestamp;
+    class SamsungPickUpSensor implements SensorEventListener {
+        private final SensorManager mSensorManager;
+        private final Sensor mTiltSensor;
+        private final Sensor mTriggerSensor;
+        private boolean mListening;
 
         public SamsungPickUpSensor(Context context) {
-            mSensorManager = mContext.getSystemService(SensorManager.class);
-            mSensor = mSensorManager.getDefaultSensor(Sensor.TYPE_PICK_UP_GESTURE);
-            mExecutorService = Executors.newSingleThreadExecutor();
-        }
-
-        private Future<?> submit(Runnable runnable) {
-            return mExecutorService.submit(runnable);
+            mSensorManager = context.getSystemService(SensorManager.class);
+            mTiltSensor = context.getResources().getBoolean(R.bool.config_dozeUseTiltDetectorForPickup)
+                    ? mSensorManager.getDefaultSensor(Sensor.TYPE_TILT_DETECTOR, true) : null;
+            mTriggerSensor = mTiltSensor == null
+                    ? mSensorManager.getDefaultSensor(Sensor.TYPE_PICK_UP_GESTURE) : null;
         }
 
         protected void enable() {
-            submit(() -> {
-                mSensorManager.requestTriggerSensor(mPickupListener, mSensor);
+            mListening = true;
+            mExecutorService.execute(() -> {
+                if (mTiltSensor != null) {
+                    mSensorManager.registerListener(this, mTiltSensor,
+                            SensorManager.SENSOR_DELAY_NORMAL);
+                } else if (mTriggerSensor != null) {
+                    mSensorManager.requestTriggerSensor(mPickupListener, mTriggerSensor);
+                }
             });
         }
 
         protected void disable() {
-            submit(() -> {
-                mSensorManager.cancelTriggerSensor(mPickupListener, mSensor);
+            mListening = false;
+            mExecutorService.execute(() -> {
+                if (mTiltSensor != null) {
+                    mSensorManager.unregisterListener(this, mTiltSensor);
+                } else if (mTriggerSensor != null) {
+                    mSensorManager.cancelTriggerSensor(mPickupListener, mTriggerSensor);
+                }
             });
         }
 
-        private TriggerEventListener mPickupListener = new TriggerEventListener() {
+        @Override
+        public void onSensorChanged(SensorEvent event) {
+            if (mListening && !isInteractive()) {
+                wakeOrLaunchDozePulse();
+            }
+        }
+
+        @Override
+        public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+
+        private final TriggerEventListener mPickupListener = new TriggerEventListener() {
             @Override
             public void onTrigger(TriggerEvent event) {
-                if (DEBUG) Log.d(TAG, "Triggered");
-                wakeOrLaunchDozePulse();
-                enable();
+                if (mListening && !isInteractive()) {
+                    wakeOrLaunchDozePulse();
+                    enable();
+                }
             }
         };
     }
@@ -103,7 +123,6 @@ public class SamsungDozeService extends Service {
         public SamsungProximitySensor(Context context) {
             mSensorManager = context.getSystemService(SensorManager.class);
             mSensor = mSensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY);
-            mExecutorService = Executors.newSingleThreadExecutor();
         }
 
         private Future<?> submit(Runnable runnable) {
@@ -164,8 +183,12 @@ public class SamsungDozeService extends Service {
         if (DEBUG) Log.d(TAG, "SamsungDozeService Started");
         mContext = this;
         mPowerManager = getSystemService(PowerManager.class);
+        mExecutorService = Executors.newSingleThreadExecutor();
         mProximitySensor = new SamsungProximitySensor(mContext);
         mPickUpSensor = new SamsungPickUpSensor(mContext);
+        IntentFilter screenStateFilter = new IntentFilter(Intent.ACTION_SCREEN_ON);
+        screenStateFilter.addAction(Intent.ACTION_SCREEN_OFF);
+        registerReceiver(mScreenStateReceiver, screenStateFilter);
         if (!isInteractive()) {
             onDisplayOff();
         }
@@ -173,11 +196,16 @@ public class SamsungDozeService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        if (DEBUG) Log.d(TAG, "Starting service");
-        IntentFilter screenStateFilter = new IntentFilter(Intent.ACTION_SCREEN_ON);
-        screenStateFilter.addAction(Intent.ACTION_SCREEN_OFF);
-        mContext.registerReceiver(mScreenStateReceiver, screenStateFilter);
         return START_STICKY;
+    }
+
+    @Override
+    public void onDestroy() {
+        unregisterReceiver(mScreenStateReceiver);
+        mPickUpSensor.disable();
+        mProximitySensor.disable();
+        mExecutorService.shutdown();
+        super.onDestroy();
     }
 
     @Override
@@ -203,9 +231,7 @@ public class SamsungDozeService extends Service {
 
     private void onDisplayOn() {
         if (DEBUG) Log.d(TAG, "Display on");
-        if (Utils.isPickUpGestureEnabled(this)) {
-            mPickUpSensor.disable();
-        }
+        mPickUpSensor.disable();
         if (Utils.isHandwaveGestureEnabled(this) ||
                 Utils.isPocketGestureEnabled(this)) {
             mProximitySensor.disable();

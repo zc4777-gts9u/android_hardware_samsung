@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Use a wake-up tilt sensor as the pickup trigger. -->
+    <bool name="config_dozeUseTiltDetectorForPickup">false</bool>
+</resources>
