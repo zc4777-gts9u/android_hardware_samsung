@@ -102,7 +102,7 @@ public class SPenConnectionManager extends BroadcastReceiver {
     }
 
     public void disconnect() throws RemoteException {
-        BluetoothUtils.cancelSPenReset(mContext);
+        BluetoothUtils.cancelSPenReset();
         BluetoothGatt gatt = mGatt;
         mGatt = null;
         if (gatt != null) {

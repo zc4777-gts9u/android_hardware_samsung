@@ -26,4 +26,10 @@
     <string name="spen_battery_level_charging">%1$d%%（正在充电）</string>
 
     <string name="spen_reset">重置 S Pen</string>
+    <string name="spen_reset_searching">正在查找 S Pen…</string>
+    <string name="spen_reset_connecting">已找到 S Pen，正在连接…</string>
+    <string name="spen_reset_not_found">未找到 S Pen。请将笔吸附在背面充电区后重试。</string>
+    <string name="spen_reset_bluetooth_off">请开启蓝牙后再重置 S Pen。</string>
+    <string name="spen_reset_failed">无法重置 S Pen，请重试。</string>
+    <string name="spen_reset_cancelled">已取消重置 S Pen。</string>
 </resources>

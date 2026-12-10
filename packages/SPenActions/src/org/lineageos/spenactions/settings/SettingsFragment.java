@@ -11,6 +11,7 @@ import android.content.Intent;
 import android.content.IntentFilter;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.Toast;
 
 import androidx.preference.Preference;
 
@@ -26,6 +27,7 @@ import org.lineageos.spenactions.SPenActionsService;
 public class SettingsFragment extends SettingsBasePreferenceFragment
         implements Preference.OnPreferenceChangeListener, View.OnClickListener {
     private Preference mBatteryPreference;
+    private ActionButtonsPreference mActionButtonsPreference;
 
     private final BroadcastReceiver mBatteryReceiver = new BroadcastReceiver() {
         @Override
@@ -57,11 +59,10 @@ public class SettingsFragment extends SettingsBasePreferenceFragment
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
         setPreferencesFromResource(R.xml.spen_settings, rootKey);
 
-        ActionButtonsPreference actionButtonsPreference =
-                findPreference(SettingsUtils.ACTION_BUTTONS);
-        actionButtonsPreference.setButton1Text(R.string.spen_reset);
-        actionButtonsPreference.setButton1Icon(com.android.internal.R.drawable.ic_restart);
-        actionButtonsPreference.setButton1OnClickListener(this);
+        mActionButtonsPreference = findPreference(SettingsUtils.ACTION_BUTTONS);
+        mActionButtonsPreference.setButton1Text(R.string.spen_reset);
+        mActionButtonsPreference.setButton1Icon(com.android.internal.R.drawable.ic_restart);
+        mActionButtonsPreference.setButton1OnClickListener(this);
 
         MainSwitchPreference switchBar = findPreference(SettingsUtils.SPEN_BLUETOOTH_ENABLE);
         switchBar.setOnPreferenceChangeListener(this);
@@ -89,7 +90,14 @@ public class SettingsFragment extends SettingsBasePreferenceFragment
 
     @Override
     public void onClick(View view) {
-        BluetoothUtils.resetSPenMAC(getActivity());
+        Context context = requireContext().getApplicationContext();
+        mActionButtonsPreference.setButton1Text(R.string.spen_reset_searching);
+        mActionButtonsPreference.setButton1Enabled(false);
+        BluetoothUtils.resetSPenMAC(context, result -> {
+            mActionButtonsPreference.setButton1Text(R.string.spen_reset);
+            mActionButtonsPreference.setButton1Enabled(true);
+            Toast.makeText(context, result, Toast.LENGTH_LONG).show();
+        });
     }
 
     @Override
