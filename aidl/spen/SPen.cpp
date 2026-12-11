@@ -5,7 +5,12 @@
 
 #define LOG_TAG "vendor.samsung.hardware.spen-service"
 
+#include <cerrno>
+#include <fcntl.h>
 #include <fstream>
+
+#include <android-base/file.h>
+#include <android-base/unique_fd.h>
 
 #include "SPen.h"
 
@@ -63,6 +68,32 @@ ndk::ScopedAStatus SPen::setMACAddress(const std::string& in_mac) {
         set(SPEN_ADDR_PATH_VENDOR, in_mac);
     }
 
+    return ndk::ScopedAStatus::ok();
+}
+
+ndk::ScopedAStatus SPen::isPenDocked(bool* _aidl_return) {
+    const int inserted = get(SYSFS_DOCKED_NODE, -1);
+    if (inserted < 0) {
+        return ndk::ScopedAStatus::fromServiceSpecificError(EIO);
+    }
+    *_aidl_return = inserted == 1;
+    return ndk::ScopedAStatus::ok();
+}
+
+ndk::ScopedAStatus SPen::writeBleChargeCommand(int32_t in_command) {
+    switch (in_command) {
+        case BLE_CHARGE_RESET:
+        case BLE_CHARGE_START:
+        case BLE_CHARGE_KEEP_OFF:
+            break;
+        default:
+            return ndk::ScopedAStatus::fromExceptionCode(EX_ILLEGAL_ARGUMENT);
+    }
+
+    android::base::unique_fd fd(TEMP_FAILURE_RETRY(open(SYSFS_CHARGING_NODE, O_WRONLY | O_CLOEXEC)));
+    if (fd < 0 || !android::base::WriteStringToFd(std::to_string(in_command), fd)) {
+        return ndk::ScopedAStatus::fromServiceSpecificError(errno);
+    }
     return ndk::ScopedAStatus::ok();
 }
 

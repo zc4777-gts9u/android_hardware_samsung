@@ -14,7 +14,6 @@ import android.bluetooth.BluetoothProfile;
 import android.content.Context;
 import android.content.Intent;
 import android.hardware.input.InputManager;
-import android.os.RemoteException;
 import android.os.SystemClock;
 import android.util.Log;
 import android.view.InputDevice;
@@ -90,11 +89,7 @@ public class SPenGattCallback extends BluetoothGattCallback {
             Log.e(LOG_TAG, "SPen disconnected!");
             mCharging = false;
 
-            try {
-                mConnectionManager.onDisconnected(gatt);
-            } catch (RemoteException ex) {
-                ex.printStackTrace();
-            }
+            mConnectionManager.onDisconnected(gatt);
         }
     }
 

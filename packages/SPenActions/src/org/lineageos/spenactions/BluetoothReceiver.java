@@ -12,6 +12,8 @@ import android.content.Intent;
 import android.os.RemoteException;
 import android.util.Log;
 
+import java.util.function.IntConsumer;
+
 import org.lineageos.spenactions.settings.SettingsUtils;
 
 public class BluetoothReceiver extends BroadcastReceiver {
@@ -42,6 +44,10 @@ public class BluetoothReceiver extends BroadcastReceiver {
         } catch (RemoteException ex) {
             Log.e(TAG, "Failed to apply Bluetooth state for S Pen", ex);
         }
+    }
+
+    void resetPen(IntConsumer onResult) {
+        mConnectionManager.resetPen(onResult);
     }
 
     void close() {

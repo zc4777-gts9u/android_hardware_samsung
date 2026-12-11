@@ -14,6 +14,7 @@ namespace hardware {
 namespace spen {
 
 #define SYSFS_CHARGING_NODE "/sys/class/sec/sec_epen/epen_ble_charging_mode"
+#define SYSFS_DOCKED_NODE "/sys/class/sec/sec_epen/epen_insert"
 #define SPEN_STATE_CHARGE "CHARGE"
 #define SPEN_STATE_NG "NG"
 #define SPEN_ADDR_PATH_VENDOR "/mnt/vendor/efs/spen/blespen_addr"
@@ -28,6 +29,8 @@ class SPen : public BnSPen {
     ndk::ScopedAStatus isCharging(bool* _aidl_return) override;
     ndk::ScopedAStatus getMACAddress(std::string* _aidl_return) override;
     ndk::ScopedAStatus setMACAddress(const std::string& in_mac) override;
+    ndk::ScopedAStatus isPenDocked(bool* _aidl_return) override;
+    ndk::ScopedAStatus writeBleChargeCommand(int32_t in_command) override;
 };
 
 }  // namespace spen

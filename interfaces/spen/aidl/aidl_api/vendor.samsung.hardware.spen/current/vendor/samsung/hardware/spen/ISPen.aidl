@@ -1,7 +1,7 @@
-//
-// SPDX-FileCopyrightText: 2022 The LineageOS Project
-// SPDX-License-Identifier: Apache-2.0
-//
+/*
+ * SPDX-FileCopyrightText: 2022 The LineageOS Project
+ * SPDX-License-Identifier: Apache-2.0
+ */
 ///////////////////////////////////////////////////////////////////////////////
 // THIS FILE IS IMMUTABLE. DO NOT EDIT IN ANY CASE.                          //
 ///////////////////////////////////////////////////////////////////////////////
@@ -27,4 +27,9 @@ interface ISPen {
   boolean setCharging(boolean charge);
   String getMACAddress();
   void setMACAddress(String mac);
+  boolean isPenDocked();
+  void writeBleChargeCommand(int command);
+  const int BLE_CHARGE_RESET = 2;
+  const int BLE_CHARGE_START = 3;
+  const int BLE_CHARGE_KEEP_OFF = 5;
 }

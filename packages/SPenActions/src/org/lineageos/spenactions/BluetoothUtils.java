@@ -14,14 +14,12 @@ import android.bluetooth.le.ScanFilter;
 import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
 import android.content.Context;
-import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelUuid;
 import android.os.RemoteException;
 import android.os.ServiceManager;
 import android.os.SystemClock;
-import android.os.UserHandle;
 import android.util.Log;
 
 import java.util.List;
@@ -46,15 +44,11 @@ public class BluetoothUtils {
 
     private static ResetScan sResetScan;
 
-    public static void resetSPenMAC(Context context) {
-        resetSPenMAC(context, false, result -> {});
+    static boolean isResetInProgress() {
+        return sResetScan != null;
     }
 
-    public static void resetSPenMAC(Context context, IntConsumer onResult) {
-        resetSPenMAC(context, true, onResult);
-    }
-
-    private static void resetSPenMAC(Context context, boolean forgetBond, IntConsumer onResult) {
+    static void resetSPenMAC(Context context, boolean forgetBond, IntConsumer onResult) {
         BluetoothAdapter adapter = context.getSystemService(BluetoothManager.class).getAdapter();
         if (adapter == null || !adapter.isEnabled()) {
             onResult.accept(R.string.spen_reset_bluetooth_off);
@@ -73,7 +67,6 @@ public class BluetoothUtils {
             return;
         }
 
-        cancelSPenReset();
         ResetScan scan = new ResetScan(context.getApplicationContext(), scanner, hal,
                 forgetBond, onResult);
         sResetScan = scan;
@@ -204,12 +197,12 @@ public class BluetoothUtils {
                 finish(R.string.spen_reset_failed);
                 return;
             }
-            saveAddressAndReconnect();
+            saveAddress();
         }
 
         private void checkBond() {
             if (mScannedPen.getBondState() == BluetoothDevice.BOND_NONE) {
-                saveAddressAndReconnect();
+                saveAddress();
             } else if (SystemClock.uptimeMillis() >= mUnbondDeadline) {
                 Log.w(LOG_TAG, "Timed out waiting for the S Pen bond to be removed");
                 finish(R.string.spen_reset_failed);
@@ -218,7 +211,7 @@ public class BluetoothUtils {
             }
         }
 
-        private void saveAddressAndReconnect() {
+        private void saveAddress() {
             String address = mScannedPen.getAddress();
             try {
                 mHal.setMACAddress(address);
@@ -234,7 +227,6 @@ public class BluetoothUtils {
             }
 
             finish(R.string.spen_reset_connecting);
-            simulateReconnection(mContext);
         }
 
         void finish(int result) {
@@ -252,14 +244,5 @@ public class BluetoothUtils {
             }
             mOnResult.accept(result);
         }
-    }
-
-    public static void simulateReconnection(Context context) {
-        Intent btState = new Intent(BluetoothAdapter.ACTION_STATE_CHANGED);
-        btState.setPackage(context.getPackageName());
-        btState.putExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.STATE_OFF);
-        context.sendBroadcastAsUser(btState, UserHandle.CURRENT);
-        btState.putExtra(BluetoothAdapter.EXTRA_STATE, BluetoothAdapter.STATE_ON);
-        context.sendBroadcastAsUser(btState, UserHandle.CURRENT);
     }
 }

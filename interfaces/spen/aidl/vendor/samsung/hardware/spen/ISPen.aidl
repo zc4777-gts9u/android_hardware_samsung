@@ -11,4 +11,11 @@ interface ISPen {
     boolean setCharging(boolean charge);
     String getMACAddress();
     void setMACAddress(String mac);
+
+    const int BLE_CHARGE_RESET = 2;
+    const int BLE_CHARGE_START = 3;
+    const int BLE_CHARGE_KEEP_OFF = 5;
+
+    boolean isPenDocked();
+    void writeBleChargeCommand(int command);
 }

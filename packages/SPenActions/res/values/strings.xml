@@ -26,6 +26,8 @@
     <string name="spen_battery_level_charging">%1$d%% (Charging)</string>
 
     <string name="spen_reset">Reset S Pen</string>
+    <string name="spen_reset_waiting_for_dock">Place S Pen on the rear charger</string>
+    <string name="spen_reset_preparing">Resetting S Pen…</string>
     <string name="spen_reset_searching">Searching for S Pen…</string>
     <string name="spen_reset_connecting">S Pen found. Connecting…</string>
     <string name="spen_reset_not_found">No S Pen found. Place it on the rear charging area and try again.</string>

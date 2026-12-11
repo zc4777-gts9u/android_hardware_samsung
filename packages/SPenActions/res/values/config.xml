@@ -6,4 +6,6 @@
 <resources>
     <!-- SPen GATT Service UUID -->
     <string name="config_sPenServiceUuid" translatable="false">0000fd6c-0000-1000-8000-00805f9b34fb</string>
+    <!-- Devices with a Wacom dock that supports individual BLE charging commands. -->
+    <bool name="config_useDockedSPenReset">false</bool>
 </resources>

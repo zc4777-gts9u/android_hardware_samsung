@@ -32,4 +32,6 @@
     <string name="spen_reset_bluetooth_off">请开启蓝牙后再重置 S Pen。</string>
     <string name="spen_reset_failed">无法重置 S Pen，请重试。</string>
     <string name="spen_reset_cancelled">已取消重置 S Pen。</string>
+    <string name="spen_reset_waiting_for_dock">请将 S Pen 贴到背部充电区</string>
+    <string name="spen_reset_preparing">正在重置 S Pen…</string>
 </resources>

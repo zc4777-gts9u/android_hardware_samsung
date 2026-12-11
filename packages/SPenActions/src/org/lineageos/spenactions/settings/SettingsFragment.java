@@ -19,7 +19,6 @@ import com.android.settingslib.widget.ActionButtonsPreference;
 import com.android.settingslib.widget.MainSwitchPreference;
 import com.android.settingslib.widget.SettingsBasePreferenceFragment;
 
-import org.lineageos.spenactions.BluetoothUtils;
 import org.lineageos.spenactions.BootReceiver;
 import org.lineageos.spenactions.R;
 import org.lineageos.spenactions.SPenActionsService;
@@ -93,7 +92,13 @@ public class SettingsFragment extends SettingsBasePreferenceFragment
         Context context = requireContext().getApplicationContext();
         mActionButtonsPreference.setButton1Text(R.string.spen_reset_searching);
         mActionButtonsPreference.setButton1Enabled(false);
-        BluetoothUtils.resetSPenMAC(context, result -> {
+        SPenActionsService.resetPen(context, result -> {
+            if (result == R.string.spen_reset_waiting_for_dock
+                    || result == R.string.spen_reset_preparing
+                    || result == R.string.spen_reset_searching) {
+                mActionButtonsPreference.setButton1Text(result);
+                return;
+            }
             mActionButtonsPreference.setButton1Text(R.string.spen_reset);
             mActionButtonsPreference.setButton1Enabled(true);
             Toast.makeText(context, result, Toast.LENGTH_LONG).show();
